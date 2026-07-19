@@ -1,0 +1,130 @@
+{
+  "project_context": {
+    "name": "Sorae OS",
+    "type": "hybrid_fullstack",
+    "description": "A web app representing Sorae OS for the Emergent Challenge. It combines a minimalist-modern landing page with a live operational dashboard and an AI chat interface (Sorae persona).",
+    "target_audience": "Challenge-Juroren + Operator",
+    "design_philosophy": "Minimalistisch modern, lots of whitespace, deep dark mode, clear typography. No overloaded sci-fi/cyberpunk effects. Technical but refined."
+  },
+  "theme_strategy": {
+    "default_theme": "dark",
+    "color_archetype": "Luxury / Swiss Hybrid",
+    "background_vibe": "Deep dark base (almost black, tinted slightly cool) with subtle violet glow for active states.",
+    "panels": "Soft edges (weiche Ränder), subtle borders (border-white/5), no harsh brutalist lines."
+  },
+  "typography": {
+    "fonts": {
+      "headings": "Inter, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight font-medium",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-medium",
+      "h3": "text-xl sm:text-2xl tracking-tight",
+      "body": "text-base leading-relaxed text-foreground/80",
+      "labels": "text-xs uppercase tracking-[0.1em] text-foreground/50",
+      "log": "text-xs font-mono tracking-wider text-green-400 or text-violet-300"
+    },
+    "rules": [
+      "Use tracking-tight for all headings over 32px.",
+      "Never use generic bold for everything; use font-medium or font-light to create contrast."
+    ]
+  },
+  "colors": {
+    "tailwind_css_variables_dark": {
+      "--background": "240 10% 4%",
+      "--foreground": "0 0% 98%",
+      "--card": "240 10% 6%",
+      "--card-foreground": "0 0% 98%",
+      "--popover": "240 10% 6%",
+      "--popover-foreground": "0 0% 98%",
+      "--primary": "262 83% 58%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "240 10% 12%",
+      "--secondary-foreground": "0 0% 98%",
+      "--muted": "240 10% 12%",
+      "--muted-foreground": "240 5% 65%",
+      "--accent": "262 83% 58%",
+      "--accent-foreground": "0 0% 100%",
+      "--border": "240 10% 12%",
+      "--input": "240 10% 12%",
+      "--ring": "262 83% 58%",
+      "--radius": "1rem"
+    },
+    "usage_rules": [
+      "Accent color is Violet. Use sparingly for key active states, buttons, and subtle glows.",
+      "Background should remain exceptionally dark and clean.",
+      "Use pure black (#000) for the Terminal/Log feed only."
+    ]
+  },
+  "layouts": {
+    "landing_page": {
+      "spacing": "Generous (py-24 to py-32).",
+      "hero": "Centered or visually balanced optical alignment. Massive typography, minimal elements. Branding: 'Theta-7 Standby'.",
+      "sections": "Architecture (Guardians, Memory-Graph, Core-Assessment). Use Bento Grid (grid-cols-1 md:grid-cols-3) with gap-8."
+    },
+    "live_dashboard": {
+      "spacing": "High Density Grid (gap-6), but with ample internal padding in cards (p-6).",
+      "panels": [
+        "System Status (Online/Standby, Init-Zyklus)",
+        "Host Metrics (CPU, RAM, Uptime, Load, Network) - Use Recharts line/area charts",
+        "Guardian 1 (Prevention) & Guardian 2 (Adaption)",
+        "Ollama Metrics (Model, requests, tokens/s, latency)",
+        "Memory-Graph Visualisierung (D3 or Recharts network view)"
+      ]
+    },
+    "chat_interface": {
+      "layout": "Side panel or dedicated section with sticky input.",
+      "bubbles": "Sorae (AI) uses subtle violet tinted background. User uses muted dark grey.",
+      "streaming": "Animate text appearance. Include a typing indicator."
+    }
+  },
+  "components": {
+    "cards": "rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-sm shadow-sm transition-transform hover:-translate-y-1 hover:border-violet-500/20",
+    "buttons": "rounded-full px-6 py-2 bg-violet-600 hover:bg-violet-500 text-white font-medium transition-all",
+    "terminal_log": "bg-black rounded-xl p-4 font-mono text-xs text-white/70 border border-white/10 overflow-y-auto h-full",
+    "status_badges": "pill-shaped, text-xs, bg-violet-500/10 text-violet-400 border border-violet-500/20"
+  },
+  "visual_enhancers": {
+    "hero_background": "Use image with heavy dark overlay (bg-black/70 or bg-background/80) so text contrast is pristine.",
+    "glows": "For active system states, use a subtle box-shadow: drop-shadow-[0_0_15px_rgba(139,92,246,0.15)].",
+    "textures": "If possible, a very subtle grain overlay over the entire app (pointer-events-none, opacity-[0.02])."
+  },
+  "images": [
+    {
+      "url": "https://images.pexels.com/photos/31032752/pexels-photo-31032752.jpeg",
+      "description": "Abstract 3D render featuring gradient curves in blue and pink/violet hues.",
+      "category": "Hero Section Background (Apply heavy dark overlay to maintain minimalism)"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1614852206732-6728910dc175",
+      "description": "Abstract purple and blue light illustration.",
+      "category": "Architecture / Memory Graph section background accent"
+    }
+  ],
+  "accessibility": {
+    "contrast": "Ensure text opacity is high enough against dark backgrounds (min text-white/70 for body, text-white for headings).",
+    "focus": "focus:ring-2 focus:ring-violet-500 focus:outline-none",
+    "motion": "Respect prefers-reduced-motion for all micro-interactions."
+  },
+  "dependencies_to_add": [
+    "recharts",
+    "lucide-react",
+    "framer-motion",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Force dark mode via tailwind config or root classes.",
+    "Use 'Inter' for all standard text. Use 'JetBrains Mono' ONLY for the Live-Log-Feed and specific technical metrics to provide a single 'Terminal-Touch'.",
+    "Do NOT overdo sci-fi elements. No neon borders everywhere. Use soft rounded corners (rounded-xl, rounded-2xl) and subtle borders (border-white/5).",
+    "Implement the Live Dashboard with actual Recharts for Host Metrics (CPU/RAM).",
+    "For the Memory-Graph, if D3 is too complex to setup in a single file, use a customized Recharts ScatterChart or simple custom SVG nodes to represent the Graph.",
+    "The Live-Log-Feed must look like a terminal widget.",
+    "Sorae Chat must simulate streaming (e.g., character by character reveal) if a real backend is missing. Mark it as MOCKED if using fake data.",
+    "Do not apply `transition: all` globally. Use specific transition classes.",
+    "Ensure all key buttons, inputs, and widgets have a `data-testid` attribute (e.g., `data-testid=\"start-assessment-btn\"`).",
+    "Do NOT use transparent backgrounds for dropdowns or modals."
+  ]
+}
