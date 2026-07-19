@@ -1,0 +1,46 @@
+{
+  "summary": "Full backend + frontend testing of Sorae OS. All 8 backend pytest tests passed: system status/metrics/memory-graph/logs, POST /system/logs persistence, heartbeat logs populate after 20s, /llm/status correctly reports Claude fallback (Ollama unreachable as expected in preview), /chat/stream returns real SSE with meta+multiple deltas+done from Claude claude-sonnet-4-5-20250929 and persists both user+assistant turns to Mongo, sessions list works. Frontend: Landing hero + pill + CTAs OK and navigate correctly; Dashboard shows StatusPanel (Theta-7 Standby), HostMetrics with live psutil values and Recharts area chart, GuardianPanel with exactly 3 guardians (Prevention/Adaption/Sandbox) and correct status colors, OllamaMetrics shows 'Claude (cloud fallback)' with amber notice, MemoryGraph SVG with 8 nodes/9 edges, LogFeed populates and updates. Chat page: backend pill shows 'claude · claude-sonnet-4-5-20250929', streaming works and content grows incrementally, history persists across reload. HIGH-PRIORITY BUG FOUND: assistant message content is duplicated in the UI (e.g. 'Status**Status**', full mid-sentence repeats). Root cause: Chat.jsx setState updater mutates last.content in place while <React.StrictMode> is enabled in index.js — StrictMode double-invokes state updaters in dev, so each delta is appended twice.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Chat.jsx (streaming assistant message)",
+        "issue": "Every SSE delta appears twice in the rendered assistant bubble (e.g. '**Status**Status**', 'initialized |**: ... | initialized |**: ...'). Backend SSE stream is clean and Mongo stores the correct single copy (verified via curl + /api/chat/sessions/{id}). The duplication is purely client-side: Chat.jsx does `setMessages((m) => { const copy=[...m]; const last=copy[copy.length-1]; if (last && last._streaming) last.content += data.content ?? ''; return copy; })` which mutates the existing message object. index.js wraps <App/> in <React.StrictMode>, and in StrictMode React 18 intentionally invokes state-updater functions twice in dev to surface impurity — so `last.content += ...` runs twice per delta.",
+        "selector": "[data-testid='msg-assistant']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix Chat.jsx streaming updater to return a NEW array/object instead of mutating last.content. Suggested fix: `setMessages((m) => { if (!m.length) return m; const last = m[m.length-1]; if (!last._streaming) return m; return [...m.slice(0,-1), { ...last, content: last.content + (data.content ?? '') }]; });` Also apply the same pattern to the 'done' updater (safe non-mutating copy) so the streaming cursor disappears reliably in production too."
+  ],
+  "critical_code_review_comments": [
+    "Chat.jsx mutates state inside setState updater (last.content += ...) — this is a React anti-pattern and the direct cause of the duplicated-delta bug under StrictMode. Same issue on the 'done' branch (last._streaming = false) and in the finally-block updater.",
+    "server.py `_startup` uses deprecated FastAPI `@app.on_event('startup'/'shutdown')` — still works but should migrate to lifespan context manager (non-blocking).",
+    "server.py session_metrics is a module-level dict mutated from within the SSE generator without a lock — races are unlikely in single-worker uvicorn, but worth a comment.",
+    "sorae.py `_ollama_available` only checks tags; if the Ollama endpoint changes contract, it will silently fail — currently OK for preview because we always fall through to Claude.",
+    "Frontend `fetchJSON` throws on non-2xx but no retry/backoff for the 2–3s polling of /system/status and /system/metrics; if the backend blips once, the panel silently keeps stale data."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "92%"
+  },
+  "test_credentials": "n/a (no auth in this app)",
+  "seed_data_creation": "One TEST_MARKER_* log entry written via POST /api/system/logs during backend_test run (harmless). One chat session created per test run.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend is solid — all 8 tests pass and Claude streaming via emergentintegrations works. The only remaining issue is the client-side duplication in Chat.jsx caused by mutating state under React.StrictMode. After main agent applies the non-mutating updater fix, re-run just the frontend chat flow: send 'Report core status in one line.' from /chat and confirm the assistant bubble contains a single clean sentence (no '**Status**Status**' or repeated clauses).",
+  "rca of the issue": "Reproduction: open /chat, type 'Report core status in one line.', Send. Observed: 'sorae**Status**Status**: Theta-7 Standby | Guardians: nominal | Memory: initialized |**: Theta-7 Standby | Guardians: nominal | Memory: initialized | Token budget: 200k | Awaiting operator directive. Token budget: 200k | Awaiting operator directive.' Expected: 'Core: Theta-7 Standby | Guardians: nominal | Memory graph idle | Awaiting operator directive' (matches what backend actually persists into Mongo — verified via GET /api/chat/sessions/{id}). Root cause: index.js wraps <App/> in <React.StrictMode> and Chat.jsx uses `setMessages((m) => { const copy=[...m]; copy[copy.length-1].content += data.content; return copy; })`. Shallow-copy + mutate keeps the same message object identity, so React StrictMode's intentional double-invoke of updater functions applies `+= delta.content` twice per delta event. Mitigation: return a fresh object for the last message on every delta so mutations are pure functions of previous state."
+}
