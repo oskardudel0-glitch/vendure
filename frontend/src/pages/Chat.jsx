@@ -49,19 +49,21 @@ export default function Chat() {
           setBackend(data);
         } else if (data?.type === "delta") {
           setMessages((m) => {
-            const copy = [...m];
-            const last = copy[copy.length - 1];
-            if (last && last._streaming) last.content += data.content ?? "";
-            return copy;
+            if (!m.length) return m;
+            const last = m[m.length - 1];
+            if (!last._streaming) return m;
+            return [
+              ...m.slice(0, -1),
+              { ...last, content: last.content + (data.content ?? "") },
+            ];
           });
         } else if (data?.type === "error") {
           toast.error(data.content || "LLM error");
         } else if (data?.type === "done") {
           setMessages((m) => {
-            const copy = [...m];
-            const last = copy[copy.length - 1];
-            if (last) last._streaming = false;
-            return copy;
+            if (!m.length) return m;
+            const last = m[m.length - 1];
+            return [...m.slice(0, -1), { ...last, _streaming: false }];
           });
         }
       });
@@ -70,10 +72,10 @@ export default function Chat() {
     } finally {
       setStreaming(false);
       setMessages((m) => {
-        const copy = [...m];
-        const last = copy[copy.length - 1];
-        if (last && last._streaming) last._streaming = false;
-        return copy;
+        if (!m.length) return m;
+        const last = m[m.length - 1];
+        if (!last._streaming) return m;
+        return [...m.slice(0, -1), { ...last, _streaming: false }];
       });
     }
   };
